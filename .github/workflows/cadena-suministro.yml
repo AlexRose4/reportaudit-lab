@@ -9,7 +9,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Mínimo privilegio: por defecto, los jobs solo pueden LEER el repositorio.
 permissions:
   contents: read
 
@@ -22,6 +21,22 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias de pruebas
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install coverage==7.18.0
+
+      - name: Ejecutar pruebas y generar cobertura
+        run: |
+          python -m coverage run --source=app -m unittest discover -s tests -v
+          python -m coverage xml --include="app/*"
+          python -m coverage report
 
       - name: Analizar con SonarQube Cloud
         uses: SonarSource/sonarqube-scan-action@v7

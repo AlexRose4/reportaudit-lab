@@ -16,3 +16,7 @@ tools/
 
 # --- Secretos locales: NUNCA se versionan ---
 .env
+
+# Informes temporales de cobertura
+.coverage
+coverage.xml
