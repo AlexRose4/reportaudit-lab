@@ -48,17 +48,21 @@ class TestReporteAuditoria(unittest.TestCase):
                 [],
             )
 
+    @patch("app.reporte_auditoria.shutil.copyfile")
+    @patch("app.reporte_auditoria.os.path.isfile", return_value=True)
     @patch("app.reporte_auditoria.subprocess.run")
-    def test_pdf_valido(self, ejecutar):
+    def test_pdf_valido(self, ejecutar, existe, copiar):
         self.assertEqual(
             convertir_a_pdf("informe.html"),
             "informe.html.pdf",
         )
-        ejecutar.assert_called_once_with(
-            ["wkhtmltopdf", "informe.html", "informe.html.pdf"],
-            check=False,
-            shell=False,
+        self.assertEqual(
+            ejecutar.call_args.args[0],
+            ["wkhtmltopdf", "entrada.html", "salida.pdf"],
         )
+        self.assertFalse(ejecutar.call_args.kwargs["shell"])
+        self.assertTrue(ejecutar.call_args.kwargs["check"])
+        self.assertEqual(copiar.call_count, 2)
 
     def test_pdf_invalido(self):
         nombres = [
@@ -75,11 +79,20 @@ class TestReporteAuditoria(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     convertir_a_pdf(nombre)
 
+    @patch("app.reporte_auditoria.shutil.copyfile")
+    @patch("app.reporte_auditoria.os.path.isfile", return_value=True)
     @patch(
         "app.reporte_auditoria.subprocess.run",
         side_effect=FileNotFoundError,
     )
-    def test_pdf_sin_utilidad(self, ejecutar):
+    def test_pdf_sin_utilidad(self, ejecutar, existe, copiar):
+        self.assertEqual(
+            convertir_a_pdf("informe.html"),
+            "informe.html.pdf",
+        )
+
+    @patch("app.reporte_auditoria.os.path.isfile", return_value=False)
+    def test_pdf_sin_archivo(self, existe):
         self.assertEqual(
             convertir_a_pdf("informe.html"),
             "informe.html.pdf",

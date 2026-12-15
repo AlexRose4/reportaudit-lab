@@ -9,7 +9,8 @@ import hashlib
 import os
 import sqlite3
 import subprocess
-
+import shutil
+import tempfile
 import yaml
 
 
@@ -45,13 +46,13 @@ def buscar_reportes_cliente(nombre_cliente, ruta_db=RUTA_DB):
 
 
 def convertir_a_pdf(nombre_archivo):
-    """Convierte un reporte HTML a PDF usando la utilidad del sistema."""
+    """Convierte un reporte HTML a PDF de forma segura."""
     permitidos = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-"
     iniciales = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
 
     if (
         not nombre_archivo
-        or len(nombre_archivo) > 255
+        or len(nombre_archivo) > 250
         or not nombre_archivo.endswith(".html")
         or nombre_archivo[0] not in iniciales
         or any(c not in permitidos for c in nombre_archivo)
@@ -60,14 +61,27 @@ def convertir_a_pdf(nombre_archivo):
 
     salida = nombre_archivo + ".pdf"
 
-    try:
-        subprocess.run(
-            ["wkhtmltopdf", nombre_archivo, salida],
-            check=False,
-            shell=False,
-        )
-    except FileNotFoundError:
-        print("Aviso: wkhtmltopdf no está instalado; no se generó el PDF.")
+    if not os.path.isfile(nombre_archivo):
+        print("Aviso: archivo HTML no disponible.")
+        return salida
+
+    with tempfile.TemporaryDirectory() as carpeta:
+        entrada_temporal = os.path.join(carpeta, "entrada.html")
+        salida_temporal = os.path.join(carpeta, "salida.pdf")
+
+        shutil.copyfile(nombre_archivo, entrada_temporal)
+
+        try:
+            subprocess.run(
+                ["wkhtmltopdf", "entrada.html", "salida.pdf"],
+                cwd=carpeta,
+                check=True,
+                shell=False,
+                timeout=30,
+            )
+            shutil.copyfile(salida_temporal, salida)
+        except FileNotFoundError:
+            print("Aviso: wkhtmltopdf no está instalado.")
 
     return salida
 
