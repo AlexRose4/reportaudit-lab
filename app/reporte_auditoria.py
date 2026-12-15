@@ -7,7 +7,6 @@ los convierte a PDF y notifica al cliente.
 
 import hashlib
 import os
-import re
 import sqlite3
 import subprocess
 
@@ -23,8 +22,6 @@ SMTP_PASSWORD = os.environ.get(
 )
 
 RUTA_DB = os.path.join(os.path.dirname(__file__), "..", "reportes.db")
-
-NOMBRE_HTML_VALIDO = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.html")
 
 
 def cargar_configuracion(ruta_config):
@@ -49,7 +46,16 @@ def buscar_reportes_cliente(nombre_cliente, ruta_db=RUTA_DB):
 
 def convertir_a_pdf(nombre_archivo):
     """Convierte un reporte HTML a PDF usando la utilidad del sistema."""
-    if not NOMBRE_HTML_VALIDO.fullmatch(nombre_archivo):
+    permitidos = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-"
+    iniciales = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+
+    if (
+        not nombre_archivo
+        or len(nombre_archivo) > 255
+        or not nombre_archivo.endswith(".html")
+        or nombre_archivo[0] not in iniciales
+        or any(c not in permitidos for c in nombre_archivo)
+    ):
         raise ValueError("Nombre de archivo no válido")
 
     salida = nombre_archivo + ".pdf"
