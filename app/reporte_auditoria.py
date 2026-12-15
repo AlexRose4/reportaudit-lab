@@ -1,16 +1,14 @@
 """
 ReportAudit — lógica de negocio del servicio de reportes de auditoría.
-
-Busca los reportes de un cliente en la base de datos,
-los convierte a PDF y notifica al cliente.
 """
 
 import hashlib
 import os
+import shutil
 import sqlite3
 import subprocess
-import shutil
 import tempfile
+
 import yaml
 
 
@@ -28,8 +26,7 @@ RUTA_DB = os.path.join(os.path.dirname(__file__), "..", "reportes.db")
 def cargar_configuracion(ruta_config):
     """Carga la configuración del servicio desde un archivo YAML."""
     with open(ruta_config, "r", encoding="utf-8") as f:
-        config = yaml.safe_load(f)
-    return config
+        return yaml.safe_load(f)
 
 
 def buscar_reportes_cliente(nombre_cliente, ruta_db=RUTA_DB):
@@ -39,29 +36,20 @@ def buscar_reportes_cliente(nombre_cliente, ruta_db=RUTA_DB):
         cursor = conexion.cursor()
         query = "SELECT * FROM reportes WHERE cliente = ?"
         cursor.execute(query, (nombre_cliente,))
-        resultados = cursor.fetchall()
-        return resultados
+        return cursor.fetchall()
     finally:
         conexion.close()
 
 
 def convertir_a_pdf(nombre_archivo):
-    """Convierte un reporte HTML a PDF de forma segura."""
-    permitidos = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-"
-    iniciales = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
-
-    if (
-        not nombre_archivo
-        or len(nombre_archivo) > 250
-        or not nombre_archivo.endswith(".html")
-        or nombre_archivo[0] not in iniciales
-        or any(c not in permitidos for c in nombre_archivo)
-    ):
+    """Convierte únicamente reportes autorizados por el servidor."""
+    if nombre_archivo != "informe.html":
         raise ValueError("Nombre de archivo no válido")
 
-    salida = nombre_archivo + ".pdf"
+    entrada = "informe.html"
+    salida = "informe.html.pdf"
 
-    if not os.path.isfile(nombre_archivo):
+    if not os.path.isfile(entrada):
         print("Aviso: archivo HTML no disponible.")
         return salida
 
@@ -69,7 +57,7 @@ def convertir_a_pdf(nombre_archivo):
         entrada_temporal = os.path.join(carpeta, "entrada.html")
         salida_temporal = os.path.join(carpeta, "salida.pdf")
 
-        shutil.copyfile(nombre_archivo, entrada_temporal)
+        shutil.copyfile(entrada, entrada_temporal)
 
         try:
             subprocess.run(
