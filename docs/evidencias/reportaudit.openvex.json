@@ -1,0 +1,22 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/AlexRose4/reportaudit-lab/vex/2026-001",
+  "author": "Alejandro Lopez Gracia",
+  "timestamp": "2026-12-15T15:41:55.519222+00:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2024-34069"
+      },
+      "products": [
+        {
+          "@id": "pkg:pypi/werkzeug@3.0.1"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "ReportAudit ejecuta el servicio Flask con debug=False en app/servicio.py. El depurador interactivo de Werkzeug permanece desactivado durante la ejecucion normal del servicio. Por tanto, el codigo vulnerable del depurador no forma parte de la ruta de ejecucion en la configuracion analizada. Se recomienda actualizar igualmente la dependencia."
+    }
+  ]
+}
