@@ -1,0 +1,4 @@
+]633;E;echo "# Lab exercise: historical credentials removed in PR #20.";6e3b755a-e4ab-47fc-92c8-2a03f377d926]633;C# Lab exercise: historical credentials removed in PR #20.
+# Provider-side rotation has not been independently verified.
+dd36f19ff793393eebdb60aad41866bb740fed74:app/reporte_auditoria.py:reportaudit-hardcoded-credential:21
+dd36f19ff793393eebdb60aad41866bb740fed74:app/reporte_auditoria.py:reportaudit-hardcoded-credential:22

@@ -135,7 +135,25 @@ Las credenciales incrustadas se han eliminado del código actual y se han sustit
 
 ---
 
-## Preguntas de comprobación (Sección 7 de la guía)
+## Parte O — Detección de secretos con Gitleaks
+
+- Versión: Gitleaks 8.30.1.
+- Integridad SHA-256: verificada.
+- Commits analizados: 13.
+- Código actual: 0 secretos detectados.
+- Historial con reglas predeterminadas: 1 hallazgo.
+- Historial con regla personalizada: 2 hallazgos.
+- Regla: reportaudit-hardcoded-credential.
+- Archivo afectado: app/reporte_auditoria.py, líneas 21 y 22.
+- Evidencia: [Informe Gitleaks](evidencias/gitleaks-historial.json).
+
+Se ha creado una regla personalizada para detectar las credenciales específicas de ReportAudit y una baseline mediante .gitleaksignore para registrar los dos hallazgos históricos del ejercicio.
+
+Las credenciales fueron eliminadas del código mediante el PR #20. Su revocación por los proveedores no ha podido verificarse. La baseline constituye una excepción académica documentada, no una prueba de revocación.
+
+Tras aplicar la baseline, Gitleaks no informa de nuevos hallazgos.
+
+---
 
 ## Preguntas de comprobación (Sección 7 de la guía)
 
@@ -178,7 +196,7 @@ Las credenciales incrustadas se han eliminado del código actual y se han sustit
 | #4 | Enable Dependabot alerts and security updates | PR #17 |
 | #5 | Remediate the findings of the security audit | PR #20 (hallazgo CSRF pendiente de revisión) |
 | #6 | Upgrade the vulnerable dependencies | PR #21 |
-| #7 | Publish the audit log and the before/after evidence | |
+| #7 | Publish the audit log and the before/after evidence | PR #22 |
 | #8 | Detect ReportAudit credentials in the whole Git history | |
 | #9 | Make SCA and secret scanning required checks on main | |
 | #10 | Publish a security policy and a private vulnerability reporting channel | |
