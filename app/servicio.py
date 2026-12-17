@@ -31,7 +31,7 @@ def inicio():
     return jsonify(
         servicio=config["servicio"]["nombre"],
         entorno=config["servicio"]["entorno"],
-        endpoints=["/reportes?cliente=<nombre>", "/convertir?archivo=<archivo.html>"],
+        endpoints=["/reportes?cliente=<nombre>", "POST /convertir (JSON)"],
     )
 
 
@@ -47,10 +47,20 @@ def reportes():
     )
 
 
-@app.get("/convertir")
+@app.post("/convertir")
 def convertir():
     """Convierte a PDF un reporte HTML ya generado en el servidor."""
-    archivo = request.args.get("archivo", "")
+    if request.headers.get("X-ReportAudit-Request") != "1":
+        return jsonify(error="Cabecera de seguridad requerida"), 403
+
+    if not request.is_json:
+        return jsonify(error="Se requiere JSON"), 415
+
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return jsonify(error="JSON no valido"), 400
+
+    archivo = datos.get("archivo", "")
     try:
         salida = convertir_a_pdf(archivo)
     except ValueError:
