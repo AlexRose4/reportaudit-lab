@@ -153,6 +153,199 @@ Las credenciales fueron eliminadas del código mediante el PR #20. Su revocació
 
 Tras aplicar la baseline, Gitleaks no informa de nuevos hallazgos.
 
+| Escaneo | Comando | Hallazgos |
+|---|---|---|
+| Código actual | gitleaks dir app | 0 |
+| Historial con reglas predeterminadas | gitleaks git . | 1 |
+| Historial con regla personalizada | gitleaks git . -c .gitleaks.toml | 2 |
+| Historial tras aplicar .gitleaksignore | gitleaks git . -c .gitleaks.toml | 0 |
+
+El código actual no contiene las credenciales originales, pero estas permanecen en los commits históricos de Git.
+
+La revocación o rotación de las credenciales es la medida que elimina el riesgo asociado a su uso. Borrarlas del código o incluir sus fingerprints en .gitleaksignore no las invalida.
+
+Registrar fingerprints concretos permite conservar activas las reglas de detección para futuros secretos, a diferencia de desactivar completamente una regla.
+
+Los cambios se han integrado en main tras superar los cuatro checks y obtener la aprobación de la cuenta revisora. El Issue #8 se encuentra cerrado.
+
+---
+
+## Parte P — Puertas obligatorias en main
+
+| Check | ¿Exigido en main? | Resultado en el PR de prueba (test/puerta-sca) |
+|---|---|---|
+| SAST - SonarQube Cloud | Sí | Passed |
+| SAST - CodeQL | Sí | Passed |
+| SCA - pip-audit | Sí | Failed (esperado) |
+| Secretos - Gitleaks | Sí | Passed |
+
+Secret Protection: activado.
+Push Protection: activado.
+
+La prueba inicial con Werkzeug 3.0.1 provocó un conflicto de dependencias con Flask. Se corrigió la prueba utilizando Jinja2 3.1.2.
+
+Pip-audit informó de 10 registros de vulnerabilidades correspondientes a 5 identificadores distintos y finalizó con código de salida 1.
+
+Se verificaron los cuatro controles obligatorios mediante la interfaz de GitHub y su API, con strict=true.
+
+El PR de prueba #25 se cerró sin fusionar y se eliminaron las ramas local y remota.
+
+Versiones conservadas en main:
+- Flask 3.1.3.
+- Jinja2 3.1.6.
+- Werkzeug 3.1.9.
+
+Issue #9: cerrado.
+
+---
+
+## Parte Q — Política de seguridad y divulgación coordinada
+
+| Elemento | Resultado |
+|---|---|
+| SECURITY.md publicado en main | Sí |
+| Fin del período de soporte | 2031-12-31 |
+| Private Vulnerability Reporting | Activado |
+| Confirmación de recepción | 3 días laborables |
+| Evaluación inicial | 10 días laborables |
+| Objetivo de divulgación coordinada | 90 días |
+| Identificador del advisory | GHSA-prc3-rv8r-wvqh |
+| Vulnerabilidad | Inyección SQL |
+| CWE | CWE-89 |
+| CVSS 3.1 propuesto | 7.5 — High |
+| Estado del advisory | Draft, privado |
+| CVE solicitado | No |
+| Corrección de la vulnerabilidad | PR #20 |
+| Issue #10 | Cerrado |
+
+El simulacro se realizó utilizando las dos cuentas del alumno:
+- Investigador: alopez579-ucam.
+- Responsable del repositorio: AlexRose4.
+
+El responsable aceptó el aviso y respondió indicando que la
+vulnerabilidad había sido corregida mediante consultas parametrizadas.
+
+Por tratarse de un ejercicio académico, el advisory permanece
+privado y no se ha solicitado un CVE.
+
+La versión 1.0.0 y sus mecanismos de verificación se implementarán
+en la Parte R.
+
+---
+
+## Parte R — Release, SBOM y procedencia firmada
+
+| Elemento | Resultado |
+|---|---|
+| Workflow | .github/workflows/publicar-version.yml |
+| Pull Request | #27 |
+| Versión publicada | v1.0.0 |
+| Commit de la versión | 51c06c9 |
+| Publicación automática | Correcta |
+| Duración del workflow | 16 segundos |
+| SBOM CycloneDX | Generado |
+| Checksums SHA-256 | Verificados correctamente |
+| Atestación de procedencia SLSA | Verification succeeded |
+| Atestación del SBOM | Verification succeeded |
+| Firma | Sigstore |
+| GitHub CLI utilizado | 2.108.0 |
+| Prueba de manipulación | Rechazada, código de salida 1 |
+| Issue #11 | Cerrado |
+
+Release:
+https://github.com/AlexRose4/reportaudit-lab/releases/tag/v1.0.0
+
+Atestaciones generadas:
+- https://github.com/AlexRose4/reportaudit-lab/attestations/82932214
+- https://github.com/AlexRose4/reportaudit-lab/attestations/82932238
+
+Archivos publicados:
+- reportaudit-1.0.0.tar.gz
+- reportaudit-sbom.cdx.json
+- SHA256SUMS
+- reportaudit-provenance.sigstore.json
+- reportaudit-sbom.sigstore.json
+
+La versión inicial de GitHub CLI (2.45.0) no permitía
+verificar atestaciones. Se instaló localmente la versión
+2.108.0, verificando el checksum de la herramienta.
+
+Las comprobaciones de integridad y las dos atestaciones
+se verificaron satisfactoriamente.
+
+Se modificó una copia del artefacto original, obteniendo
+un SHA-256 diferente. GitHub devolvió HTTP 404 al no
+encontrar una atestación para el archivo manipulado.
+La verificación terminó con código de salida 1.
+
+---
+
+## Parte S — OpenSSF Scorecard
+
+| Elemento | Resultado |
+|---|---|
+| Workflow | .github/workflows/scorecard.yml |
+| Pull Request | #28 |
+| Commit analizado | 9452781 |
+| Versión de Scorecard | 5.5.0 |
+| Puntuación global | 7.0/10 |
+| Ejecución automática | Correcta |
+| Duración | 35 segundos |
+| Publicación SARIF | Correcta |
+| Informe JSON | docs/evidencias/scorecard.json |
+| Issue #12 | Cerrado |
+
+### Cinco controles con peor puntuación
+
+| Control | Puntuación | Propuesta de mejora |
+|---|---|---|
+| Maintained | 0/10 | Mantener actividad continuada |
+| Pinned-Dependencies | 0/10 | Fijar acciones por SHA y dependencias mediante hashes |
+| Fuzzing | 0/10 | Incorporar pruebas de fuzzing |
+| License | 0/10 | Incorporar licencia previa autorización |
+| CII-Best-Practices | 0/10 | Obtener el distintivo de OpenSSF |
+
+Contributors también obtiene 0/10 debido al carácter
+individual del proyecto académico.
+
+Branch-Protection y Packaging no han podido evaluarse.
+La protección de main fue comprobada en la Parte P.
+
+Visor público:
+https://scorecard.dev/viewer/?uri=github.com/AlexRose4/reportaudit-lab
+
+El reto opcional S.3 no se ha realizado.
+
+---
+
+## Parte T — Expediente de evidencias CRA
+
+- Expediente: docs/cra/expediente-evidencias.md.
+- Doce requisitos relacionados con evidencias verificables.
+- Enlaces públicos comprobados mediante HTTP 200.
+- Advisory privado accesible únicamente por usuarios autorizados.
+- OpenSSF Scorecard: 7.0/10.
+- Informe: docs/evidencias/scorecard.json.
+
+### Revisión final de seguridad
+
+- PR #29: mitigación CSRF mediante POST, JSON y cabecera personalizada.
+- 14 pruebas automatizadas superadas.
+- Semgrep: Passed.
+- Seis controles de CI superados.
+- SonarQube: cinco hallazgos corregidos, uno clasificado como falso positivo tras revisión manual y cero abiertos.
+
+### Limitaciones y riesgos residuales
+
+- Las credenciales originales se eliminaron del código actual.
+- Su revocación y rotación no han podido verificarse.
+- Los hallazgos históricos de Gitleaks están documentados.
+- La protección CSRF debe reevaluarse si cambia CORS o la autenticación.
+- La corrección CSRF es posterior a la release v1.0.0.
+- El expediente no constituye una declaración de conformidad CRA.
+
+---
+
 ---
 
 ## Preguntas de comprobación (Sección 7 de la guía)
@@ -177,7 +370,8 @@ Tras aplicar la baseline, Gitleaks no informa de nuevos hallazgos.
 
 10. El instalador compara el hash SHA-256 calculado del archivo descargado con el hash publicado por el proveedor. Esto permite comprobar su integridad, pero no garantiza que el proveedor o el origen de los archivos no hayan sido comprometidos. El caso Trivy demuestra la necesidad de verificar también la autenticidad y procedencia de los artefactos.
 
-11. Pendiente de la Parte O.
+11. Gitleaks no detecta secretos en el código actual porque las credenciales se eliminaron mediante el PR #20. Sin embargo, permanecen en el historial de Git. La revocación o rotación por parte del proveedor es la medida que realmente invalida las credenciales. La baseline evita alertas repetidas sobre hallazgos históricos, pero no elimina el riesgo. En este laboratorio no se ha podido verificar la revocación efectiva.
+
 12. Pendiente de la Parte P.
 13. Pendiente de la Parte P.
 14. Pendiente de la Parte Q.
@@ -194,12 +388,12 @@ Tras aplicar la baseline, Gitleaks no informa de nuevos hallazgos.
 | #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | PR #15 |
 | #3 | Block insecure commits with a Semgrep pre-commit hook | PR #16 |
 | #4 | Enable Dependabot alerts and security updates | PR #17 |
-| #5 | Remediate the findings of the security audit | PR #20 (hallazgo CSRF pendiente de revisión) |
+| #5 | Remediate the findings of the security audit | PR #20 y #29; correcciones en main; rotación de credenciales no verificada |
 | #6 | Upgrade the vulnerable dependencies | PR #21 |
 | #7 | Publish the audit log and the before/after evidence | PR #22 |
-| #8 | Detect ReportAudit credentials in the whole Git history | |
-| #9 | Make SCA and secret scanning required checks on main | |
-| #10 | Publish a security policy and a private vulnerability reporting channel | |
-| #11 | Release v1.0.0 with an SBOM and signed provenance | |
-| #12 | Measure supply-chain maturity with OpenSSF Scorecard | |
-| #13 | Build the CRA evidence index | |
+| #8 | Detect ReportAudit credentials in the whole Git history | PR #23 |
+| #9 | Make SCA and secret scanning required checks on main | PR #25 (prueba cerrada sin merge) y protección de main verificada mediante API |
+| #10 | Publish a security policy and a private vulnerability reporting channel | SECURITY.md en main (0774cd6), canal privado activado y simulacro completado |
+| #11 | Release v1.0.0 with an SBOM and signed provenance | PR #27, Release v1.0.0, atestaciones verificadas y prueba de manipulación superada |
+| #12 | Measure supply-chain maturity with OpenSSF Scorecard | PR #28, puntuación 7.0/10 e informe scorecard.json |
+| #13 | Build the CRA evidence index | Expediente CRA elaborado y enlaces comprobados; publicación pendiente |
