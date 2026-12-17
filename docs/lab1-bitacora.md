@@ -320,12 +320,12 @@ El reto opcional S.3 no se ha realizado.
 
 ## Parte T — Expediente de evidencias CRA
 
-- Expediente: docs/cra/expediente-evidencias.md.
+- Expediente: [Expediente CRA](cra/expediente-evidencias.md).
 - Doce requisitos relacionados con evidencias verificables.
 - Enlaces públicos comprobados mediante HTTP 200.
 - Advisory privado accesible únicamente por usuarios autorizados.
 - OpenSSF Scorecard: 7.0/10.
-- Informe: docs/evidencias/scorecard.json.
+- Informe: [Scorecard JSON](evidencias/scorecard.json).
 
 ### Revisión final de seguridad
 
@@ -340,11 +340,10 @@ El reto opcional S.3 no se ha realizado.
 - Las credenciales originales se eliminaron del código actual.
 - Su revocación y rotación no han podido verificarse.
 - Los hallazgos históricos de Gitleaks están documentados.
+- La cabecera personalizada no sustituye a la autenticación.
 - La protección CSRF debe reevaluarse si cambia CORS o la autenticación.
 - La corrección CSRF es posterior a la release v1.0.0.
 - El expediente no constituye una declaración de conformidad CRA.
-
----
 
 ---
 
@@ -372,12 +371,12 @@ El reto opcional S.3 no se ha realizado.
 
 11. Gitleaks no detecta secretos en el código actual porque las credenciales se eliminaron mediante el PR #20. Sin embargo, permanecen en el historial de Git. La revocación o rotación por parte del proveedor es la medida que realmente invalida las credenciales. La baseline evita alertas repetidas sobre hallazgos históricos, pero no elimina el riesgo. En este laboratorio no se ha podido verificar la revocación efectiva.
 
-12. Pendiente de la Parte P.
-13. Pendiente de la Parte P.
-14. Pendiente de la Parte Q.
-15. Pendiente de la Parte R.
-16. Pendiente de la Parte S.
-17. Pendiente de la Parte T.
+12. No se exigió pip-audit desde la Parte G porque el proyecto todavía contenía dependencias vulnerables. El enfoque ratchet consiste en mejorar progresivamente el nivel de seguridad e impedir que vuelva a empeorar. Primero corregí las dependencias y después establecí pip-audit como control obligatorio de main. Comprobé su funcionamiento introduciendo temporalmente Jinja2 3.1.2 en una rama de prueba, cuyo Pull Request falló y se cerró sin fusionarse.
+13. Dependabot supervisa las dependencias y genera alertas cuando identifica vulnerabilidades conocidas. El check obligatorio SCA - pip-audit analiza las dependencias durante la integración continua e impide fusionar un Pull Request cuando no supera el análisis. Dependabot informa del riesgo, mientras que pip-audit actúa como una barrera preventiva dentro del proceso de desarrollo.
+14. Un investigador debe utilizar el canal privado porque un Issue público puede revelar información sobre una vulnerabilidad antes de que exista una solución. SECURITY.md establece las versiones soportadas, el canal de comunicación, los plazos de respuesta y el procedimiento de divulgación coordinada. En el laboratorio he realizado un simulacro de comunicación privada de una inyección SQL, sin publicar el aviso ni solicitar un CVE.
+15. El comando gh attestation verify permite comprobar criptográficamente que el artefacto corresponde a una atestación firmada y vinculada al repositorio y al workflow que lo generó. No garantiza que el código esté libre de vulnerabilidades. SHA256SUMS permite comprobar la integridad de los archivos, pero no acredita por sí solo su procedencia. En mi caso, he verificado correctamente las atestaciones de procedencia SLSA y del SBOM, y he comprobado que un archivo manipulado no supera la verificación.
+16. La puntuación de cero en Maintained no implica necesariamente que exista una vulnerabilidad. ReportAudit es un proyecto académico creado dentro de los últimos 90 días, por lo que todavía no dispone de una trayectoria suficiente para demostrar su mantenimiento continuado. Esto demuestra que las métricas deben interpretarse teniendo en cuenta el contexto del proyecto. La puntuación global de 7.0/10 permite identificar oportunidades de mejora, pero no garantiza la ausencia de riesgos.
+17. En la Práctica 2 estudié las medidas necesarias para cumplir los requisitos de seguridad de la CRA desde una perspectiva teórica. En este laboratorio he generado evidencias reales, como los análisis SAST y SCA, los SBOM, el documento VEX, los controles obligatorios de integración continua, la política de seguridad y las atestaciones criptográficas de la versión publicada. Sin embargo, todavía no existe una evaluación formal de riesgos, una documentación técnica completa, una declaración UE de conformidad ni el marcado CE. El expediente elaborado permite demostrar las medidas implantadas, pero no constituye una declaración formal de conformidad con la CRA.
 
 
 ## Backlog del laboratorio (Issues)
@@ -396,4 +395,4 @@ El reto opcional S.3 no se ha realizado.
 | #10 | Publish a security policy and a private vulnerability reporting channel | SECURITY.md en main (0774cd6), canal privado activado y simulacro completado |
 | #11 | Release v1.0.0 with an SBOM and signed provenance | PR #27, Release v1.0.0, atestaciones verificadas y prueba de manipulación superada |
 | #12 | Measure supply-chain maturity with OpenSSF Scorecard | PR #28, puntuación 7.0/10 e informe scorecard.json |
-| #13 | Build the CRA evidence index | Expediente CRA elaborado y enlaces comprobados; publicación pendiente |
+| #13 | Build the CRA evidence index | PR #30; expediente CRA publicado, enlaces comprobados e Issue cerrado |
